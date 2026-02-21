@@ -1,20 +1,20 @@
 process.env.DEBUG = "";
 
 const mineflayer = require("mineflayer");
-const readline = require("readline");
+const http = require("http");
 
-let bot; // 🔥 để global
+let bot;
 
 function createBot() {
   bot = mineflayer.createBot({
-    host: "wood.pikamc.vn",
-    port: 25220,
-    username: "Raito_bot",
-    version: false, // ❗ dùng false an toàn hơn 1.21.11
+    host: process.env.MC_HOST || "wood.pikamc.vn",
+    port: parseInt(process.env.MC_PORT) || 25220,
+    username: process.env.MC_USERNAME || "Raito_bot",
+    version: false,
   });
 
   const owner = "Raiiito";
-  const password = "matkhau";
+  const password = process.env.MC_PASSWORD || "matkhau";
 
   console.log("Bot đang khởi động...");
 
@@ -23,35 +23,26 @@ function createBot() {
   });
 
   bot.on("messagestr", (message) => {
-    // Register
     if (message.includes("/register")) {
       bot.chat(`/register ${password} ${password}`);
     }
 
-    // Login
     if (message.includes("/login")) {
       bot.chat(`/login ${password}`);
     }
 
-    // Accept TPA
     if (
       message.includes(owner) &&
       (message.toLowerCase().includes("request") || message.includes("đã gửi"))
     ) {
-      setTimeout(() => {
-        bot.chat("/tpaccept");
-      }, 1000);
+      setTimeout(() => bot.chat("/tpaccept"), 1000);
     }
   });
 
-  // Respawn
   bot.on("death", () => {
-    setTimeout(() => {
-      bot.chat("/spawn");
-    }, 3000);
+    setTimeout(() => bot.chat("/spawn"), 3000);
   });
 
-  // Reconnect
   bot.on("end", () => {
     console.log("Mất kết nối, reconnect sau 5 giây...");
     setTimeout(createBot, 5000);
@@ -62,41 +53,14 @@ function createBot() {
 
 createBot();
 
-// ===== CONSOLE CHỈ TẠO 1 LẦN =====
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
+const PORT = process.env.PORT || 3000;
 
-rl.on("line", async (input) => {
-  if (!bot) return;
-
-  if (input.startsWith("/")) {
-    bot.chat(input);
-    return;
-  }
-
-  if (input === "setspawn") {
-    const bed = bot.findBlock({
-      matching: (block) => block.name.includes("bed"),
-      maxDistance: 6,
-    });
-
-    if (!bed) {
-      console.log("Không tìm thấy giường");
-      return;
-    }
-
-    try {
-      await bot.sleep(bed);
-      console.log("Đã set spawn");
-      bot.wake();
-    } catch {
-      console.log("Không thể ngủ");
-    }
-  }
-
-  if (input === "quit") {
-    process.exit();
-  }
-});
+http
+  .createServer((req, res) => {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/plain");
+    res.end("OK");
+  })
+  .listen(PORT, "0.0.0.0", () => {
+    console.log("HTTP server running on port " + PORT);
+  });
