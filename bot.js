@@ -7,8 +7,8 @@ let bot;
 
 function createBot() {
   bot = mineflayer.createBot({
-    host: process.env.MC_HOST || "wood.pikamc.vn",
-    port: parseInt(process.env.MC_PORT) || 25220,
+    host: process.env.MC_HOST || "dynamic-8.magmanode.com",
+    port: parseInt(process.env.MC_PORT) || 25573,
     username: process.env.MC_USERNAME || "Raito_bot",
     version: false,
   });
@@ -64,3 +64,4 @@ http
   .listen(PORT, "0.0.0.0", () => {
     console.log("HTTP server running on port " + PORT);
   });
+
